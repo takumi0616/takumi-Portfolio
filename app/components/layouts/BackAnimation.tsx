@@ -26,7 +26,7 @@ const BackAnimation: React.FC<BackProps> = () => {
     if (!container) return
     const camera = new THREE.PerspectiveCamera(
       45,
-      window.innerWidth / window.innerHeight,
+      document.documentElement.clientWidth / window.innerHeight,
       1,
       4000,
     )
@@ -102,16 +102,29 @@ const BackAnimation: React.FC<BackProps> = () => {
     const linesMesh = new THREE.LineSegments(geometry, material)
     group.add(linesMesh)
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
+    // WebGL が使えない機器・設定（古い端末や、WebGL を切ったブラウザ）では、ここで例外が出て頁全体が
+    // 「This page couldn't load」になっていた（2026-12-02 に Firefox で確かめた）。その時は絵だけを出さず、頁は見せる。
+    const renderer = (() => {
+      try {
+        return new THREE.WebGLRenderer({ antialias: true, alpha: true })
+      } catch {
+        return null
+      }
+    })()
+    if (!renderer) return
     // 高 DPR・全画面で巨大なバックバッファになるのを防ぐためクランプする。
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
-    renderer.setSize(window.innerWidth, window.innerHeight)
+    renderer.setSize(document.documentElement.clientWidth, window.innerHeight)
     container.appendChild(renderer.domElement)
+    // スマホでは window.innerWidth が頁のはみ出しに合わせて広がり、絵が広がる→さらに広がる、を繰り返して
+    // 頁ごと横に縮んでいた（2026-12-02）。幅は頁の幅（clientWidth）で決め、絵が枠より広くならないようにする。
+    renderer.domElement.style.display = 'block'
+    renderer.domElement.style.maxWidth = '100%'
 
     const onWindowResize = () => {
-      camera.aspect = window.innerWidth / window.innerHeight
+      camera.aspect = document.documentElement.clientWidth / window.innerHeight
       camera.updateProjectionMatrix()
-      renderer.setSize(window.innerWidth, window.innerHeight)
+      renderer.setSize(document.documentElement.clientWidth, window.innerHeight)
     }
     window.addEventListener('resize', onWindowResize, false)
 

@@ -15,8 +15,10 @@ const MainCube: React.FC<MainCubeProps> = (props) => {
   const { onResize } = props
 
   const updateCanvasSize = () => {
-    const isPortrait = window.innerWidth < window.innerHeight
-    const base = isPortrait ? window.innerWidth * 0.8 : window.innerWidth * 0.5
+    const isPortrait = document.documentElement.clientWidth < window.innerHeight
+    const base = isPortrait
+      ? document.documentElement.clientWidth * 0.8
+      : document.documentElement.clientWidth * 0.5
     // 縦はみ出しと超ワイドでの巨大化を防ぐためビューポート高さと上限でクランプする。
     const size = Math.min(base, window.innerHeight * 0.9, 960)
     setCanvasSize({ width: size, height: size })
@@ -134,7 +136,16 @@ const MainCube: React.FC<MainCubeProps> = (props) => {
     const linesMesh = new THREE.LineSegments(geometry, material)
     group.add(linesMesh)
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
+    // WebGL が使えない機器・設定（古い端末や、WebGL を切ったブラウザ）では、ここで例外が出て頁全体が
+    // 「This page couldn't load」になっていた（2026-12-02 に Firefox で確かめた）。その時は絵だけを出さず、頁は見せる。
+    const renderer = (() => {
+      try {
+        return new THREE.WebGLRenderer({ antialias: true, alpha: true })
+      } catch {
+        return null
+      }
+    })()
+    if (!renderer) return
     // 高 DPR 環境（4K/Retina 等）で巨大なバックバッファになるのを防ぐ。
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     // 初期サイズは stale な state ではなく算出値を使う（初回 0×0 を防止）。

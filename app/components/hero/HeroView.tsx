@@ -19,7 +19,7 @@ export default function MainView({ lang }: { lang: string }) {
 
   const updatePadding = (canvasHeight: number) => {
     const windowHeight = window.innerHeight
-    const windowWidth = window.innerWidth
+    const windowWidth = document.documentElement.clientWidth
 
     let paddingTop = 45
     if (windowHeight <= windowWidth) {
