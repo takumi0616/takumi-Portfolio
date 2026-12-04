@@ -22,8 +22,10 @@ const zenKurenaido = Zen_Kurenaido({
   variable: '--font-zenKurenaido',
 })
 
+// スマホの画面最上部（時刻や電池の帯）に塗られる色。ヘッダーと同じ色にして、ヘッダーの上に別の色の帯が出て
+// 「ヘッダーが下がって見える」のを防ぐ（2026-12-02 本人の指摘）。
 export const viewport: Viewport = {
-  themeColor: '#c9d6df',
+  themeColor: '#fafaff',
 }
 
 const personJsonLd = {

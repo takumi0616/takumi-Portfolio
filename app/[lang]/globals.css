@@ -14,3 +14,8 @@ html {
 body {
   overflow-x: hidden;
 }
+
+/* 地の色。頁を上へ引っ張った時や、ブラウザが画面最上部の色を地から取る時に、ヘッダーと同じ色が出るようにする（2026-12-02） */
+html {
+  background-color: #fafaff;
+}

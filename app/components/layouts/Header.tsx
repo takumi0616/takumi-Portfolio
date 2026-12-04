@@ -74,9 +74,10 @@ const Header = () => {
   }
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 bg-transparent">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-black/10 bg-[#fafaff]">
+      {/* 透明だと下の文字がヘッダーに重なり、スマホでは画面最上部の帯と色が分かれて下がって見えるので、地の色で塗る（2026-12-02） */}
       {/* 超ワイドでも操作系が端へ離れすぎないよう内側で中央寄せ・最大幅を設ける。 */}
-      <div className="relative mx-auto flex max-w-screen-2xl items-center justify-between p-6">
+      <div className="relative mx-auto flex max-w-screen-2xl items-center justify-between px-6 py-3 lg:py-6">
         <button
           className="ml-8 cursor-pointer text-lg tracking-wider lg:text-3xl portrait:ml-0"
           onClick={scrollToTop}
